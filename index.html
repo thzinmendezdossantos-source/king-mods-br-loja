@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#09090b">
+  <title>KING_MODS_BR | Loja Gamer</title>
+  <style>
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:#09090b;color:#fff;font-family:Arial,sans-serif}
+    header{background:#111;padding:18px;text-align:center;border-bottom:2px solid #ed2029}
+    .logo{font-size:24px;font-weight:bold}
+    .logo span,.hero span{color:#ff4545}
+    .hero{text-align:center;padding:64px 15px;background:linear-gradient(135deg,#26080b,#111)}
+    .hero h1{font-size:clamp(30px,6vw,46px);margin:0 0 12px}
+    .hero p{color:#ddd;line-height:1.6}
+    button{background:#ed2029;color:#fff;border:0;padding:11px 16px;border-radius:8px;font-weight:bold;cursor:pointer;transition:background .2s,transform .2s}
+    button:hover{background:#c91b23;transform:translateY(-1px)}
+    button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+    .container{max-width:1000px;margin:25px auto;padding:15px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+    .product,.cart{background:#18181d;border:1px solid #333;border-radius:12px;padding:18px}
+    .product{display:flex;flex-direction:column;align-items:flex-start}
+    .product h2{margin:4px 0 12px;font-size:32px}
+    .product h3{margin:0 0 10px}
+    .product .price{margin-top:auto;padding-top:6px}
+    .price{font-size:20px;font-weight:bold;color:#ff4545}
+    .cart-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #333}
+    .cart-item:last-child{border-bottom:0}
+    .item-info{flex:1}
+    .item-info p{margin:5px 0;color:#bbb;line-height:1.5}
+    .quantity{display:flex;align-items:center;gap:8px}
+    .quantity button,.remove-button{padding:7px 11px}
+    .remove-button{background:#444}
+    .cart-total{margin:18px 0 0;padding-top:15px;border-top:1px solid #444;text-align:right;font-size:21px;font-weight:bold}
+    .empty-cart{color:#aaa}
+    footer{text-align:center;padding:25px;color:#aaa;line-height:1.7}
+    @media(max-width:520px){
+      .hero{padding:48px 15px}
+      .cart-item{align-items:flex-start;flex-wrap:wrap}
+      .quantity{margin-left:auto}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">KING_<span>MODS</span>_BR VENDAS</div>
+  </header>
+
+  <section class="hero">
+    <h1>SUA CENTRAL <span>GAMER</span></h1>
+    <p>Produtos digitais, artes e materiais para criadores de conteúdo.</p>
+    <a href="#produtos"><button type="button">VER PRODUTOS</button></a>
+  </section>
+
+  <main class="container">
+    <section id="produtos">
+      <h2>🛒 Nossos produtos</h2>
+      <div class="grid" id="catalogo"></div>
+    </section>
+
+    <section class="container" id="carrinho">
+      <h2>🛍️ Seu carrinho (<span id="quantidade-carrinho">0</span>)</h2>
+      <div class="cart">
+        <div id="itens-carrinho" aria-live="polite"></div>
+        <p class="cart-total">Total: <span id="total-carrinho">R$ 0,00</span></p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    KING_MODS_BR VENDAS<br>
+    Obrigado pela preferência!
+  </footer>
+
+  <script>
+    const produtos = [
+      {id: 1, nome: "Pack de thumbnails gamer", preco: 12.90, icone: "🎨"},
+      {id: 2, nome: "Pack de overlays para live", preco: 15.90, icone: "🖥️"},
+      {id: 3, nome: "Kit de wallpapers gamer", preco: 7.90, icone: "🌌"},
+      {id: 4, nome: "Guia de gravação mobile", preco: 9.90, icone: "📱"},
+      {id: 5, nome: "Pack de identidade visual", preco: 19.90, icone: "👑"},
+      {id: 6, nome: "Guia de edição para iniciantes", preco: 8.90, icone: "🎬"}
+    ];
+
+    const carrinho = new Map();
+    const catalogo = document.getElementById("catalogo");
+    const itensCarrinho = document.getElementById("itens-carrinho");
+    const quantidadeCarrinho = document.getElementById("quantidade-carrinho");
+    const totalCarrinho = document.getElementById("total-carrinho");
+    const formatoMoeda = new Intl.NumberFormat("pt-BR", {
+      style: "currency",
+      currency: "BRL"
+    });
+
+    function criarBotao(texto, acao, produtoId, rotulo) {
+      const botao = document.createElement("button");
+      botao.type = "button";
+      botao.textContent = texto;
+      botao.dataset.acao = acao;
+      botao.dataset.id = produtoId;
+      botao.setAttribute("aria-label", rotulo);
+      return botao;
+    }
+
+    produtos.forEach((produto) => {
+      const card = document.createElement("article");
+      card.className = "product";
+
+      const icone = document.createElement("h2");
+      icone.textContent = produto.icone;
+
+      const nome = document.createElement("h3");
+      nome.textContent = produto.nome;
+
+      const preco = document.createElement("p");
+      preco.className = "price";
+      preco.textContent = formatoMoeda.format(produto.preco);
+
+      const adicionar = criarBotao(
+        "Adicionar ao carrinho",
+        "adicionar",
+        produto.id,
+        `Adicionar ${produto.nome} ao carrinho`
+      );
+
+      card.append(icone, nome, preco, adicionar);
+      catalogo.append(card);
+    });
+
+    function atualizarCarrinho() {
+      itensCarrinho.replaceChildren();
+      let totalItens = 0;
+      let total = 0;
+
+      if (carrinho.size === 0) {
+        const vazio = document.createElement("p");
+        vazio.className = "empty-cart";
+        vazio.textContent = "Seu carrinho está vazio.";
+        itensCarrinho.append(vazio);
+      }
+
+      carrinho.forEach((quantidade, produtoId) => {
+        const produto = produtos.find((item) => item.id === produtoId);
+        const subtotal = produto.preco * quantidade;
+        totalItens += quantidade;
+        total += subtotal;
+
+        const linha = document.createElement("div");
+        linha.className = "cart-item";
+
+        const info = document.createElement("div");
+        info.className = "item-info";
+
+        const nome = document.createElement("strong");
+        nome.textContent = produto.nome;
+
+        const preco = document.createElement("p");
+        preco.textContent = `${formatoMoeda.format(produto.preco)} cada · Subtotal: ${formatoMoeda.format(subtotal)}`;
+        info.append(nome, preco);
+
+        const controles = document.createElement("div");
+        controles.className = "quantity";
+        controles.append(
+          criarBotao("−", "diminuir", produto.id, `Diminuir quantidade de ${produto.nome}`)
+        );
+
+        const quantidadeTexto = document.createElement("span");
+        quantidadeTexto.textContent = quantidade;
+        quantidadeTexto.setAttribute("aria-label", `Quantidade: ${quantidade}`);
+
+        controles.append(
+          quantidadeTexto,
+          criarBotao("+", "aumentar", produto.id, `Aumentar quantidade de ${produto.nome}`)
+        );
+
+        const remover = criarBotao(
+          "Remover",
+          "remover",
+          produto.id,
+          `Remover ${produto.nome} do carrinho`
+        );
+        remover.classList.add("remove-button");
+
+        linha.append(info, controles, remover);
+        itensCarrinho.append(linha);
+      });
+
+      quantidadeCarrinho.textContent = totalItens;
+      totalCarrinho.textContent = formatoMoeda.format(total);
+    }
+
+    document.addEventListener("click", (evento) => {
+      const botao = evento.target.closest("button[data-acao]");
+      if (!botao) return;
+
+      const produtoId = Number(botao.dataset.id);
+      const quantidadeAtual = carrinho.get(produtoId) || 0;
+
+      switch (botao.dataset.acao) {
+        case "adicionar":
+        case "aumentar":
+          carrinho.set(produtoId, quantidadeAtual + 1);
+          break;
+        case "diminuir":
+          if (quantidadeAtual > 1) carrinho.set(produtoId, quantidadeAtual - 1);
+          break;
+        case "remover":
+          carrinho.delete(produtoId);
+          break;
+      }
+
+      atualizarCarrinho();
+    });
+
+    atualizarCarrinho();
+  </script>
+</body>
+</html>
